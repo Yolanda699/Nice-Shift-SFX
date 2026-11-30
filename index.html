@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%226%22 fill=%22%23d12a2a%22/%3E%3C/svg%3E">
+<title>The Nice Shift · Sound Effects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Intel+One+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0a;--panel:#141414;--line:#2a2a2a;--ink:#ececec;--mute:#8d8d8d;
+  --red:#d12a2a;--red-dim:#5a1414;--amber:#ffd640;--front:#ff6b5e;--left:#5fb8ff;--right:#f2a541;--back:#b48cff;--global:#7ee0a1;
+  --serif:"Redaction 50","Redaction","Instrument Serif",Georgia,serif;--mono:"Intel One Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:15px;line-height:1.5}
+a{color:var(--amber)}
+.wrap{max-width:1240px;margin:0 auto;padding:40px 28px 80px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:34px}
+h1{font-family:var(--serif);font-weight:400;font-size:46px;line-height:1.05;margin:0}
+h2{font-family:var(--serif);font-weight:400;font-size:32px;margin:0 0 6px}
+.kicker{color:var(--red);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.sub{color:var(--mute);max-width:560px}
+.credit{color:var(--mute);font-size:12px;text-align:right}
+section{margin:0 0 64px}
+.lede{color:var(--mute);margin:0 0 22px;max-width:780px}
+
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px 20px}
+.card p{margin:0}
+
+/* map */
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:22px}
+.mapbox{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;position:relative}
+svg.map{width:100%;height:auto;display:block}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+button{font-family:var(--mono);font-size:13px;background:#1d1d1d;color:var(--ink);border:1px solid #3a3a3a;border-radius:4px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+button.primary:hover{background:#e23a3a}
+button:disabled{opacity:.45;cursor:default}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.detail{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.detail .zone{font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.detail h3{font-family:var(--serif);font-weight:400;font-size:28px;margin:0;line-height:1.1}
+.detail dl{margin:0;display:grid;grid-template-columns:92px 1fr;gap:8px 12px;font-size:13.5px}
+.detail dt{color:var(--mute)}
+.detail dd{margin:0}
+.step{font-size:13px;color:var(--amber);min-height:20px}
+.cuelist{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:18px}
+.cuelist button{text-align:left;display:flex;gap:8px;align-items:center;padding:8px 10px}
+.cuelist button i{width:9px;height:9px;border-radius:50%;flex:none}
+.cuelist button.on{border-color:var(--ink);background:#262626}
+
+.cue{cursor:pointer}
+.cue circle.dot{stroke:#0a0a0a;stroke-width:2}
+.cue:focus{outline:none}.cue:focus-visible circle.dot{stroke:#fff;stroke-width:3}
+.cue:hover circle.dot{stroke:#fff}
+.cue.on circle.dot{stroke:#fff;stroke-width:3}
+.ring{fill:none;stroke-width:2;opacity:0}
+.ring.go{animation:ring 1.4s ease-out}
+@keyframes ring{0%{r:8;opacity:.95}100%{r:90;opacity:0}}
+#cone{transition:transform .5s cubic-bezier(.4,.1,.2,1)}
+#duck{opacity:0;transition:opacity .4s}
+#duck.on{opacity:1}
+
+/* principles */
+.principles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.principles .card h4{font-family:var(--serif);font-weight:400;font-size:22px;margin:0 0 6px}
+.principles .card p{color:#cfcfcf;font-size:13.5px}
+.principles .eg{margin-top:10px;font-size:12.5px;color:var(--mute)}
+
+/* midi */
+.midi{display:grid;grid-template-columns:260px 1fr;gap:22px}
+.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-bottom:22px}
+.pipeline div{background:var(--panel);border:1px solid var(--line);padding:14px 16px;font-size:13px;position:relative}
+.pipeline div b{display:block;font-weight:600;color:var(--ink);margin-bottom:4px}
+.pipeline div span{color:var(--mute)}
+.pipeline div+div{border-left:none}
+.pipeline div:not(:last-child)::after{content:"›";position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:var(--red);font-size:22px;background:var(--bg);line-height:1;padding:0 2px;z-index:2}
+.sfxlist{display:flex;flex-direction:column;gap:6px;max-height:460px;overflow:auto;padding-right:6px}
+.sfxlist button{text-align:left;display:flex;justify-content:space-between}
+.sfxlist button small{color:var(--mute)}
+.sfxlist button.on{border-color:var(--red);background:#1f1212}
+.roll{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
+.roll .meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:12px}
+.roll .meta h3{font-family:var(--serif);font-weight:400;font-size:26px;margin:0}
+.roll .meta span{color:var(--mute);font-size:12.5px}
+.roll svg{width:100%;height:auto;display:block}
+.note-why{margin-top:12px;font-size:13.5px;color:#cfcfcf;min-height:22px}
+footer{border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-size:12px}
+@media (max-width:900px){.mapgrid,.midi{grid-template-columns:1fr}.principles{grid-template-columns:1fr 1fr}.pipeline{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <div class="kicker">The Nice Shift · Sound Design</div>
+    <h1>Sound Effects</h1>
+    <p class="sub">An SFX map of the inspection office. Each sound plays from the wall it belongs to, so the player turns toward the problem before they see it.</p>
+  </div>
+  <div class="credit">SFX design and implementation<br>Yolanda Liu</div>
+</header>
+
+<section>
+  <h2>Room Map</h2>
+  <p class="lede">Click any dot to hear a cue from the player's position. Sounds on the left wall play in your left ear. Use <b>Play the guided minute</b> to hear how the cues hand off during a busy stretch of the shift.</p>
+  <div class="mapgrid">
+    <div>
+      <div class="mapbox">
+        <svg class="map" id="map" viewBox="0 0 900 700" role="img" aria-label="Top-down map of the inspection office with sound cues">
+          <defs>
+            <radialGradient id="beam" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 0) scale(230)">
+              <stop offset="0" stop-color="#fff3c4" stop-opacity=".45"/>
+              <stop offset="1" stop-color="#fff3c4" stop-opacity="0"/>
+            </radialGradient>
+            <pattern id="belt" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#1b1b1b"/><rect width="2" height="14" fill="#333"/></pattern>
+          </defs>
+          <!-- conveyor -->
+          <rect x="70" y="50" width="760" height="56" fill="url(#belt)" stroke="#c8a12b" stroke-width="3"/>
+          <text x="80" y="40" fill="#777" font-size="13" font-family="Intel One Mono, monospace">CONVEYOR → INCINERATOR</text>
+          <!-- office -->
+          <rect x="150" y="120" width="600" height="420" fill="#111" stroke="#555" stroke-width="3"/>
+          <rect x="400" y="536" width="100" height="8" fill="#111"/>
+          <!-- hallway -->
+          <rect x="400" y="540" width="100" height="160" fill="#0d0d0d" stroke="#444" stroke-dasharray="5 5"/>
+          <g fill="#555" font-size="11" font-family="Intel One Mono, monospace">
+            <text x="510" y="566">doorway</text><text x="510" y="606">near</text><text x="510" y="646">middle</text><text x="510" y="686">far · 24 m</text>
+          </g>
+          <text x="300" y="600" fill="#777" font-size="13" font-family="Intel One Mono, monospace" text-anchor="end">STORAGE ROOM ↓</text>
+          <!-- desk -->
+          <rect x="230" y="140" width="440" height="88" rx="4" fill="#2b211c" stroke="#4a3a30"/>
+          <text x="240" y="245" fill="#777" font-size="12" font-family="Intel One Mono, monospace">FRONT DESK</text>
+          <!-- left table -->
+          <rect x="165" y="290" width="70" height="170" rx="4" fill="#2b211c" stroke="#4a3a30"/>
+          <rect x="175" y="345" width="50" height="62" rx="3" fill="#33403a" stroke="#6b7d72"/>
+          <text x="165" y="480" fill="#777" font-size="12" font-family="Intel One Mono, monospace">GENERATOR</text>
+          <!-- gear wall -->
+          <rect x="722" y="290" width="26" height="160" fill="#2a2a2a" stroke="#666"/>
+          <circle cx="735" cy="330" r="14" fill="none" stroke="#c07a2c" stroke-width="5"/>
+          <circle cx="735" cy="400" r="18" fill="none" stroke="#c07a2c" stroke-width="5"/>
+          <text x="748" y="475" fill="#777" font-size="12" font-family="Intel One Mono, monospace" text-anchor="end">GEAR WALL</text>
+          <!-- phone HUD -->
+          <rect x="790" y="560" width="70" height="120" rx="12" fill="#1c2733" stroke="#4d6a85"/>
+          <text x="825" y="700" fill="#777" font-size="11" font-family="Intel One Mono, monospace" text-anchor="middle">PHONE (HUD)</text>
+          <!-- duck overlay -->
+          <g id="duck"><rect x="150" y="120" width="600" height="420" fill="#7ee0a1" opacity=".06"/><text x="450" y="300" fill="#7ee0a1" font-size="15" text-anchor="middle" font-family="Intel One Mono, monospace">EVERY OTHER SOUND DUCKS TO 50%</text></g>
+          <!-- player -->
+          <g transform="translate(450 360)">
+            <g id="cone"><path d="M0 0 L-120 -230 A260 260 0 0 1 120 -230 Z" fill="url(#beam)"/></g>
+            <circle r="13" fill="#ececec"/><circle r="5" fill="#0a0a0a"/>
+          </g>
+          <text x="450" y="395" fill="#aaa" font-size="11" text-anchor="middle" font-family="Intel One Mono, monospace">PLAYER</text>
+          <g id="cues"></g>
+        </svg>
+        <div class="legend">
+          <span><i style="background:var(--front)"></i>Front: conveyor and desk</span>
+          <span><i style="background:var(--left)"></i>Left: generator</span>
+          <span><i style="background:var(--right)"></i>Right: gear wall</span>
+          <span><i style="background:var(--back)"></i>Back: storage room</span>
+          <span><i style="background:var(--global)"></i>Whole room</span>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="primary" id="tour">▶ Play the guided minute</button>
+        <button id="stop">■ Stop</button>
+        <button id="amb">Ambience: off</button>
+      </div>
+    </div>
+    <aside class="detail" id="detail">
+      <div class="step" id="step">Pick a cue on the map.</div>
+      <div class="zone" id="dzone" style="color:var(--mute)">–</div>
+      <h3 id="dname">Nothing playing</h3>
+      <dl>
+        <dt>Plays when</dt><dd id="dwhen">–</dd>
+        <dt>Heard from</dt><dd id="dfrom">–</dd>
+        <dt>Asks player</dt><dd id="dask">–</dd>
+      </dl>
+      <figure style="margin:auto 0 0"><img id="dimg" alt="" style="width:100%;border-radius:4px;border:1px solid var(--line);display:none"><figcaption id="dcap" style="color:var(--mute);font-size:12px;margin-top:6px"></figcaption></figure>
+    </aside>
+  </div>
+  <div class="cuelist" id="cuelist"></div>
+</section>
+
+<section>
+  <h2>Design Principles</h2>
+  <p class="lede">Every cue has to pull the player's attention to the right place at the right time, so each one is placed, timed and mixed for that job.</p>
+  <div class="principles">
+    <div class="card"><h4>Place it</h4><p>Station sounds are full 3D sources on that station, so a sound behind you sounds behind you.</p><div class="eg">Toy thump at the belt, low-power alarm at the generator, gear loop on the gear wall.</div></div>
+    <div class="card"><h4>Start or stop it</h4><p>A change in the soundscape is the cue, including a sound going silent.</p><div class="eg">The gear loop stops the moment a gear bot rips one out. Silence on the right means "go fix it".</div></div>
+    <div class="card"><h4>Escalate it</h4><p>Repeat and grow louder as the risk grows, so urgency is audible before it is visible.</p><div class="eg">Alarm every 4 s under 20% power. Storage footsteps rise from 30% to 100% volume, step by step.</div></div>
+    <div class="card"><h4>Make room for it</h4><p>When the story needs the player, everything else ducks but stays audible.</p><div class="eg">During family calls all other sound drops to 50%, and threats speed up 1.5×.</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>MIDI Composition</h2>
+  <p class="lede">Each effect is composed as a MIDI part driving a sampler rack. Every layer of the sound sits on its own pad, and the MIDI notes set when each layer hits, how hard and at what pitch. The arrangement stays non-destructive: a hit can be re-timed, re-voiced or swapped for a new sample, and the full effect re-bounced in seconds.</p>
+  <div class="pipeline">
+    <div><b>1 · Layers</b><span>one-shot samples per layer (latch, thump, ring)</span></div>
+    <div><b>2 · Pads</b><span>each layer mapped to a pad: C1, D♭1, D1…</span></div>
+    <div><b>3 · Sequence</b><span>MIDI notes set timing, velocity and pitch</span></div>
+    <div><b>4 · Mix and bounce</b><span>stems plus a reverb send, bounced to one file</span></div>
+  </div>
+  <div class="midi">
+    <div class="sfxlist" id="sfxlist"></div>
+    <div class="roll">
+      <div class="meta"><div><h3 id="rname">–</h3><span id="rmeta"></span></div><button id="rplay">▶ Play</button></div>
+      <svg id="roll" viewBox="0 0 900 300"></svg>
+      <div class="note-why" id="rwhy"></div>
+    </div>
+  </div>
+</section>
+
+<footer>32 SFX · 62 MIDI lanes · 569 notes · all clips are the in-game files. Voice lines are not included.</footer>
+</div>
+
+<script src="midi.js"></script>
+<script>
+const ZC={front:'var(--front)',left:'var(--left)',right:'var(--right)',back:'var(--back)',global:'var(--global)'};
+const ZN={front:'Front · conveyor and desk',left:'Left · generator',right:'Right · gear wall',back:'Back · storage room',global:'Whole room · 2D'};
+const FACE={front:0,right:1,back:2,left:3};
+const SHOT={front:['img/front_chain.jpg','In game, facing front: chain, red button, test buttons, work order'],left:['img/left_generator.jpg','In game, facing left: battery, crank and the four melody buttons'],right:['img/gearbot.jpg','In game, facing right: a gear bot gripping a gear'],back:['img/back_storage.jpg','In game, facing back: aim dot on a storage toy at the doorway'],global:['img/call_ring.jpg','In game: an incoming family call']};
+const PLAYER=[450,360];
+const LABELS=new URLSearchParams(location.search).has('labels');
+const CUES=[
+ {id:'motor',short:'Belt motor',anchor:'start',name:'Conveyor motor',file:'SFX_ConveyorMotor',zone:'front',x:330,y:78,when:'A toy rides in, or rides to the incinerator.',ask:'A new toy is at the window.',from:'3D speaker on the conveyor'},
+ {id:'shift',short:'Toy shift',anchor:'start',name:'Toy shifts pose',file:'SFX_ToyShift',zone:'front',x:450,y:98,when:'A corrupted toy moves while you face another wall. 30% of the time the flashlight flickers too.',ask:'Turn back to the front, now.',from:'3D, at the toy'},
+ {id:'shock',short:'Shock lever',anchor:'start',name:'Shock lever',file:['SFX_PullLever','SFX_ElectricShock'],zone:'front',x:265,y:170,when:'You pull the lever (costs 20% power).',ask:'Confirms the shock landed.',from:'3D, at the lever grip'},
+ {id:'chain',short:'Chain',anchor:'end',name:'Approval chain',file:['SFX_ChainPull','SFX_Vent','SFX_Approve'],gap:[0,450,1300],zone:'front',x:640,y:160,when:'You pull the chain all the way down; the vent takes the toy.',ask:'Approved. A bell rings for a correct call.',from:'3D chain, then 2D vent and bell'},
+ {id:'burn',short:'Red button · burn',anchor:'start',name:'Glass cover, red button, burn',file:['SFX_GlassCover','SFX_RedButton','SFX_WarningBeep','SFX_Burn'],gap:[0,500,800,1200],zone:'front',x:280,y:208,when:'Two clicks to incinerate, then the belt runs to the fire.',ask:'A deliberate, weighty decision.',from:'3D button, 2D burn'},
+ {id:'console',short:'Console',anchor:'start',name:'Console',file:['SFX_ConsoleFlip','SFX_KeyClick','SFX_KeyClick','SFX_ConsoleProcessing'],gap:[0,450,620,900],zone:'front',x:560,y:208,when:'Tab opens the console; each key clicks; commands process for 1.5 s.',ask:'Your input was received.',from:'2D UI'},
+ {id:'wind',short:'Crank',anchor:'start',name:'Generator crank',file:'SFX_GeneratorWinding',zone:'left',x:200,y:330,when:'You hold LMB and circle the crank.',ask:'Power is going up.',from:'3D, at the crank'},
+ {id:'lowpower',short:'Low-power alarm',anchor:'start',name:'Low-power alarm',file:'SFX_LowPowerAlarm',repeat:3,every:900,zone:'left',x:180,y:420,when:'Every 4 s while power is under 20%.',ask:'Turn left before the blackout.',from:'3D, at the generator'},
+ {id:'full',short:'Battery full',anchor:'start',name:'Battery full',file:'SFX_PowerDrain',zone:'left',x:225,y:300,when:'The battery reaches 100%.',ask:'Stop cranking, go back to work.',from:'3D, at the generator'},
+ {id:'blackout',short:'Blackout melody',anchor:'start',name:'Blackout melody',file:['SFX_Blackout','SFX_PowerNote1','SFX_PowerNote3','SFX_PowerNote2','SFX_PowerNote4'],gap:[0,1500,2000,2500,3000],zone:'left',x:212,y:376,when:'Power hits 0%. Four music-box notes play, each from its own button as it glows.',ask:'Repeat the melody on the buttons.',from:'2D breaker, then 3D per button'},
+ {id:'gearfall',short:'Gear ripped',anchor:'end',name:'Gear ripped out',file:'SFX_GearFall',zone:'right',x:735,y:400,when:'A gear bot finishes its 8 s grip. The gear loop stops at the same moment.',ask:'Silence on the right: order and fit a gear.',from:'3D, on the gear wall'},
+ {id:'gears',short:'Gear loop',anchor:'end',name:'Gears running (loop)',file:'SFX_GearsRunning',zone:'right',x:735,y:330,when:'Always, while every gear is in place.',ask:'Nothing. Its absence is the cue.',from:'3D loop on the gear wall'},
+ {id:'pickup',short:'Gear pickup',anchor:'end',name:'Gear pickup / install',file:'SFX_GearPickup',zone:'right',x:690,y:450,when:'You take a gear from the table or fit it in a socket.',ask:'Repair step confirmed.',from:'3D, on the gear wall'},
+ {id:'steps',short:'Footsteps',anchor:'end',name:'Storage footsteps',file:'SFX_StorageFootstep',repeat:4,every:650,ramp:true,zone:'back',x:450,y:650,when:'Final hour. A storage toy steps closer: far, middle, near, doorway. Each step is louder.',ask:'Something is coming. Turn around.',from:'2D, volume 30% → 100%'},
+ {id:'shake',short:'Head shake',anchor:'end',name:'Head shake',file:'SFX_StorageHeadShake',zone:'back',x:450,y:575,when:'Your aim dot holds on its head for 0.65 s.',ask:'It worked. It retreats into the dark.',from:'2D'},
+ {id:'flicker',short:'Flicker',anchor:'end',name:'Flashlight flicker',file:'SFX_FlashlightFlicker',zone:'back',x:420,y:612,when:'A storage toy relocates in the dark.',ask:'You lost it. Find it again.',from:'2D, with a real beam flicker'},
+ {id:'phone',short:'Phone',anchor:'middle',dy:-18,name:'Phone ring',file:'SFX_PhoneRing',zone:'global',x:825,y:600,when:'6:30, 8:30 and 10:30 PM. Y answers, N declines.',ask:'Choose: family or the job.',from:'2D; a call ducks the room to 50%',duck:true},
+ {id:'throw',short:'Escaped toy',anchor:'start',name:'Escaped toy thrown',file:'SFX_NuisanceThrow',zone:'global',x:540,y:470,when:'You drag a jamming toy off a station.',ask:'Station unjammed.',from:'3D, at the toy'},
+ {id:'scare',short:'Jumpscare',anchor:'start',name:'Jumpscare',file:'SFX_Jumpscare',zone:'global',x:330,y:470,when:'Game over.',ask:'–',from:'2D'}
+];
+const TOUR=[
+ {t:0,c:'motor',s:'6:12 PM · A toy rides in at the front.'},
+ {t:2600,c:'wind',s:'You turn left to crank the generator…'},
+ {t:4300,c:'shift',s:'…and the toy shifts behind you. The thump comes from the front.'},
+ {t:6200,c:'lowpower',s:'Power drops under 20%. The alarm repeats from the left.'},
+ {t:9300,c:'gearfall',s:'A gear bot rips a gear. The right wall crashes, then goes quiet.'},
+ {t:12000,c:'phone',s:'The phone rings. The room ducks so the call can be heard.'},
+ {t:15200,c:'steps',s:'Final hour. Footsteps grow louder from the storage room.'},
+ {t:18400,c:'shake',s:'Beam held on its head. It shakes and retreats.'},
+ {t:20000,c:null,s:'End of the guided minute.'}
+];
+
+let ctx=null,master=null,buffers={},useHTML=location.protocol==='file:',timers=[];
+function ensureCtx(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination);}if(ctx.state==='suspended')ctx.resume();}
+async function load(name){
+  if(useHTML)return null;
+  if(buffers[name])return buffers[name];
+  try{const r=await fetch('audio/'+name+'.mp3');if(!r.ok)throw 0;const b=await ctx.decodeAudioData(await r.arrayBuffer());buffers[name]=b;return b;}
+  catch(e){useHTML=true;return null;}
+}
+let facing=0;
+function panFor(c){
+  if(c.zone==='global'||c.id==='steps'||c.id==='shake'||c.id==='flicker')return 0;
+  const dx=c.x-PLAYER[0],dy=c.y-PLAYER[1];
+  const ang=Math.atan2(dx,-dy)-facing*Math.PI/2;
+  return Math.max(-1,Math.min(1,Math.sin(ang)));
+}
+async function playFile(name,{pan=0,vol=1,delay=0,loop=false}={}){
+  ensureCtx();
+  const b=await load(name);
+  if(useHTML||!b){const a=new Audio('audio/'+name+'.mp3');a.volume=vol;a.loop=loop;const id=setTimeout(()=>a.play(),delay);timers.push(id);return a;}
+  const s=ctx.createBufferSource();s.buffer=b;s.loop=loop;
+  const g=ctx.createGain();g.gain.value=vol;
+  const p=ctx.createStereoPanner?ctx.createStereoPanner():null;
+  if(p){p.pan.value=pan;s.connect(g).connect(p).connect(master);}else s.connect(g).connect(master);
+  s.start(ctx.currentTime+delay/1000);return s;
+}
+function setFacing(z){if(!(z in FACE))return;let target=FACE[z];let cur=facing;let diff=((target-cur)%4+4)%4;if(diff===3)diff=-1;facing=cur+diff;document.getElementById('cone').style.transform=`rotate(${facing*90}deg)`;}
+function trigger(c){
+  ensureCtx();
+  document.querySelectorAll('.cue').forEach(e=>e.classList.toggle('on',e.dataset.id===c.id));
+  document.querySelectorAll('#cuelist button').forEach(e=>e.classList.toggle('on',e.dataset.id===c.id));
+  const pan=panFor(c);
+  const files=Array.isArray(c.file)?c.file:[c.file];
+  const gaps=c.gap||files.map((_,i)=>i*500);
+  if(c.repeat){for(let i=0;i<c.repeat;i++){const v=c.ramp?0.3+0.7*i/(c.repeat-1):1;playFile(files[0],{pan,vol:v,delay:i*c.every});ripple(c,i*c.every);}}
+  else{files.forEach((f,i)=>{playFile(f,{pan,delay:gaps[i]});});ripple(c,0);}
+  const d=document.getElementById('duck');
+  if(c.duck){d.classList.add('on');timers.push(setTimeout(()=>d.classList.remove('on'),3200));}
+  setFacing(c.zone);
+  document.getElementById('dzone').textContent=ZN[c.zone];
+  document.getElementById('dzone').style.color=ZC[c.zone];
+  document.getElementById('dname').textContent=c.name;
+  document.getElementById('dwhen').textContent=c.when;
+  document.getElementById('dfrom').textContent=c.from;
+  document.getElementById('dask').textContent=c.ask;
+  const im=document.getElementById('dimg');im.src=SHOT[c.zone][0];im.style.display='block';document.getElementById('dcap').textContent=SHOT[c.zone][1];
+}
+function ripple(c,delay){
+  const g=document.querySelector(`.cue[data-id="${c.id}"] .ring`);if(!g)return;
+  const id=setTimeout(()=>{g.classList.remove('go');void g.getBoundingClientRect();g.classList.add('go');},delay);timers.push(id);
+}
+function build(){
+  const layer=document.getElementById('cues');const list=document.getElementById('cuelist');
+  CUES.forEach(c=>{
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('class','cue');g.dataset.id=c.id;g.setAttribute('tabindex','0');
+    g.innerHTML=`<circle class="ring" cx="${c.x}" cy="${c.y}" r="8" stroke="${ZC[c.zone]}"/><circle class="dot" cx="${c.x}" cy="${c.y}" r="9" fill="${ZC[c.zone]}"/><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%226%22 fill=%22%23d12a2a%22/%3E%3C/svg%3E">
+<title>${c.name}</title>`;
+    g.addEventListener('click',()=>{stopAll(false);document.getElementById('step').textContent='';trigger(c);});
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stopAll(false);trigger(c);}});
+    if(LABELS){const t=document.createElementNS('http://www.w3.org/2000/svg','text');const lab=c.short||c.name;const a=c.anchor||'start';t.setAttribute('x',c.x+(a==='end'?-14:a==='middle'?0:14));t.setAttribute('y',c.y+(c.dy||4));t.setAttribute('text-anchor',a);t.setAttribute('fill','#e6e6e6');t.setAttribute('font-size','13');t.setAttribute('font-family','Intel One Mono, monospace');t.textContent=lab;g.appendChild(t);}
+    layer.appendChild(g);
+    const b=document.createElement('button');b.dataset.id=c.id;b.innerHTML=`<i style="background:${ZC[c.zone]}"></i>${c.name}`;
+    b.addEventListener('click',()=>{stopAll(false);document.getElementById('step').textContent='';trigger(c);});list.appendChild(b);
+  });
+}
+let gearLoop=null;
+function halt(n){try{n.stop?n.stop():n.pause()}catch(e){}}
+function stopAll(full=true){
+  timers.forEach(clearTimeout);timers=[];
+  document.getElementById('step').textContent=full?'Pick a cue on the map.':document.getElementById('step').textContent;
+  if(gearLoop){halt(gearLoop);gearLoop=null;}
+}
+async function tour(){
+  stopAll();ensureCtx();
+  const btn=document.getElementById('tour');btn.disabled=true;
+  await Promise.all(CUES.flatMap(c=>Array.isArray(c.file)?c.file:[c.file]).concat(['SFX_GearsRunning']).map(load));
+  gearLoop=await playFile('SFX_GearsRunning',{pan:panFor(CUES.find(c=>c.id==='gears')),vol:.35,loop:true});
+  TOUR.forEach(st=>{
+    timers.push(setTimeout(()=>{
+      document.getElementById('step').textContent=st.s;
+      if(st.c==='gearfall'&&gearLoop){halt(gearLoop);gearLoop=null;}
+      if(st.c)trigger(CUES.find(c=>c.id===st.c));
+      if(!st.c)btn.disabled=false;
+    },st.t));
+  });
+}
+let amb=null;
+async function toggleAmb(){
+  ensureCtx();const b=document.getElementById('amb');
+  if(amb){halt(amb);amb=null;b.textContent='Ambience: off';return;}
+  amb=await playFile('SFX_FactoryAmbience',{vol:.35,loop:true});b.textContent='Ambience: on';
+}
+document.getElementById('tour').onclick=tour;
+document.getElementById('stop').onclick=()=>{stopAll();document.getElementById('tour').disabled=false;};
+document.getElementById('amb').onclick=toggleAmb;
+build();
+
+/* ---------- MIDI piano roll ---------- */
+const WHY={
+ SFX_PowerNote1:'The four generator buttons are four notes of an A minor chord (A3, C4, E4, A4). A melody you can hum is easier to repeat in a blackout than a random beep sequence.',
+ SFX_LowPowerAlarm:'A rising fourth, G4 to C5. It sounds like a question, which suits a warning that asks the player to act.',
+ SFX_PowerDrain:'The battery-full beep is the same interval an octave up (G5 to C6): the same family as the alarm, but bright, so it reads as "done".',
+ SFX_Burn:'68 crackle hits on one pad in two seconds. Varying velocity in MIDI makes a fire that never repeats exactly.',
+ SFX_GearsRunning:'164 hits at 150 bpm across three pads. The steady rhythm makes it obvious the moment it stops.',
+ SFX_ChainPull:'23 link clicks with falling velocity, one ratchet clunk at the bottom, then six settle clicks: the chain has weight.',
+ SFX_StorageHeadShake:'Left and right head rattles alternate on two lanes, so the shake reads as side-to-side motion.',
+ SFX_PhoneRing:'A ringtone melody plus a vibration lane, so it reads as a phone even under the factory noise.',
+ SFX_MenuJingle:'The only fully musical cue: marimba and glockenspiel at 144 bpm, cheerful on purpose against the horror.',
+ SFX_ConveyorMotor:'Three roller pads at uneven timing over a motor bed, so the belt sounds mechanical, not looped.'
+};
+const NAMES=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const nn=n=>NAMES[n%12]+(Math.floor(n/12)-2);
+const LANE=['#ff6b5e','#5fb8ff','#f2a541','#b48cff','#7ee0a1','#ffd640'];
+let MIDI=null,cur=null;
+function drawRoll(key){
+  const m=MIDI[key];cur=key;
+  document.querySelectorAll('#sfxlist button').forEach(b=>b.classList.toggle('on',b.dataset.k===key));
+  const svg=document.getElementById('roll');
+  const notes=m.tracks.flatMap((t,i)=>t.notes.map(n=>({s:n[0],e:n[1],p:n[2],v:n[3],lane:i})));
+  const end=Math.max(...notes.map(n=>n.e))*1.05;
+  const pitches=[...new Set(notes.map(n=>n.p))].sort((a,b)=>b-a);
+  const melodic=pitches.length>3&&m.tracks.length===1||/Note|Alarm|Drain|Jingle|Ring/.test(key);
+  const rows=melodic?(()=>{const hi=Math.max(...pitches),lo=Math.min(...pitches);const r=[];for(let p=hi;p>=lo;p--)r.push(p);return r;})():null;
+  const rowKeys=melodic?rows:m.tracks.map((_,i)=>i);
+  const L=110,T=10,W=900-L-10,H=280-T;const rh=Math.min(36,H/rowKeys.length);
+  let h='';
+  rowKeys.forEach((k,i)=>{const y=T+i*rh;h+=`<rect x="${L}" y="${y}" width="${W}" height="${rh-1}" fill="${i%2?'#151515':'#1a1a1a'}"/>`;
+    const lab=melodic?nn(k):m.tracks[k].name;h+=`<text x="${L-8}" y="${y+rh/2+4}" fill="#8d8d8d" font-size="${rh<16?9:11}" text-anchor="end" font-family="Intel One Mono, monospace">${lab}</text>`;});
+  const beat=60/m.bpm;for(let t=0;t<end;t+=beat){const x=L+t/end*W;h+=`<line x1="${x}" y1="${T}" x2="${x}" y2="${T+rh*rowKeys.length}" stroke="#2a2a2a"/>`;}
+  notes.forEach(n=>{const r=melodic?rows.indexOf(n.p):n.lane;const x=L+n.s/end*W,w=Math.max(3,(n.e-n.s)/end*W);
+    h+=`<rect x="${x}" y="${T+r*rh+2}" width="${w}" height="${rh-5}" rx="2" fill="${LANE[n.lane%LANE.length]}" opacity="${0.35+0.65*n.v/127}"/>`;});
+  h+=`<line id="ph" x1="${L}" y1="${T}" x2="${L}" y2="${T+rh*rowKeys.length}" stroke="#fff" stroke-width="2" opacity="0"/>`;
+  h+=`<text x="${L}" y="${T+rh*rowKeys.length+16}" fill="#666" font-size="11" font-family="Intel One Mono, monospace">0 s</text><text x="${L+W}" y="${T+rh*rowKeys.length+16}" fill="#666" font-size="11" text-anchor="end" font-family="Intel One Mono, monospace">${end.toFixed(2)} s</text>`;
+  svg.setAttribute('viewBox',`0 0 900 ${T+rh*rowKeys.length+24}`);svg.innerHTML=h;
+  document.getElementById('rname').textContent=key==='SFX_PowerNote1'?'Blackout melody':key.replace('SFX_','');
+  document.getElementById('rmeta').textContent=`${m.bpm} bpm · ${m.tracks.length} lane${m.tracks.length>1?'s':''} (${m.tracks.map(t=>t.name).join(', ')}) · ${notes.length} note${notes.length>1?'s':''}`;
+  document.getElementById('rwhy').textContent=WHY[key]||'';
+  svg.dataset.end=end;svg.dataset.L=L;svg.dataset.W=W;
+}
+async function playRoll(){
+  if(!cur)return;ensureCtx();
+  const keys=cur==='SFX_PowerNote1'?['SFX_PowerNote1','SFX_PowerNote2','SFX_PowerNote3','SFX_PowerNote4']:[cur];
+  keys.forEach((k,i)=>playFile(k,{delay:i*500}));
+  const svg=document.getElementById('roll'),ph=document.getElementById('ph');const end=+svg.dataset.end*(keys.length>1?1:1),L=+svg.dataset.L,W=+svg.dataset.W;
+  const span=keys.length>1?2:end;const t0=performance.now();ph.setAttribute('opacity','.9');
+  (function f(){const t=(performance.now()-t0)/1000;const x=L+Math.min(1,t/span)*W;ph.setAttribute('x1',x);ph.setAttribute('x2',x);if(t<span)requestAnimationFrame(f);else ph.setAttribute('opacity','0');})();
+}
+document.getElementById('rplay').onclick=playRoll;
+(async()=>{
+  MIDI=window.MIDI_DATA;
+  if(!MIDI)return;
+  const order=['SFX_PowerNote1','SFX_LowPowerAlarm','SFX_PowerDrain','SFX_GearsRunning','SFX_Burn','SFX_ChainPull','SFX_StorageHeadShake','SFX_PhoneRing','SFX_ConveyorMotor','SFX_MenuJingle'];
+  const rest=Object.keys(MIDI).filter(k=>!order.includes(k)&&!/PowerNote[234]/.test(k));
+  const list=document.getElementById('sfxlist');
+  order.concat(rest).forEach(k=>{
+    if(k==='SFX_PowerNote1'){const m=MIDI;MIDI['SFX_PowerNote1']={bpm:120,tracks:[{name:'Music Box',notes:[1,2,3,4].map((i,j)=>{const n=m['SFX_PowerNote'+i].tracks[0].notes[0];return [j*0.5,j*0.5+(n[1]-n[0]),n[2],n[3]]})}]};}
+    const b=document.createElement('button');b.dataset.k=k;const cnt=MIDI[k].tracks.reduce((a,t)=>a+t.notes.length,0);
+    b.innerHTML=`<span>${k==='SFX_PowerNote1'?'Blackout melody':k.replace('SFX_','')}</span><small>${cnt}</small>`;
+    b.onclick=()=>{drawRoll(k);playRoll();};list.appendChild(b);
+  });
+  drawRoll('SFX_PowerNote1');
+})();
+</script>
+</body>
+</html>
