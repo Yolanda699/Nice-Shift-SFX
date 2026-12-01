@@ -276,11 +276,17 @@ function panFor(c){
   const ang=Math.atan2(dx,-dy)-facing*Math.PI/2;
   return Math.max(-1,Math.min(1,Math.sin(ang)));
 }
-async function playFile(name,{pan=0,vol=1,delay=0,loop=false}={}){
+const active=new Set();
+let gen=0;
+let rollGen=0;
+async function playFile(name,{pan=0,vol=1,delay=0,loop=false,track=true}={}){
   ensureCtx();
+  const g0=gen;
   const b=await load(name);
-  if(useHTML||!b){const a=new Audio('audio/'+name+'.mp3');a.volume=vol;a.loop=loop;const id=setTimeout(()=>a.play(),delay);timers.push(id);return a;}
+  if(track&&g0!==gen)return null;
+  if(useHTML||!b){const a=new Audio('audio/'+name+'.mp3');a.volume=vol;a.loop=loop;if(track){active.add(a);a.onended=()=>active.delete(a);}const id=setTimeout(()=>a.play(),delay);timers.push(id);return a;}
   const s=ctx.createBufferSource();s.buffer=b;s.loop=loop;
+  if(track){active.add(s);s.onended=()=>active.delete(s);}
   const g=ctx.createGain();g.gain.value=vol;
   const p=ctx.createStereoPanner?ctx.createStereoPanner():null;
   if(p){p.pan.value=pan;s.connect(g).connect(p).connect(master);}else s.connect(g).connect(master);
@@ -330,6 +336,13 @@ let gearLoop=null;
 function halt(n){try{n.stop?n.stop():n.pause()}catch(e){}}
 function stopAll(full=true){
   timers.forEach(clearTimeout);timers=[];
+  if(full){
+    gen++;
+    active.forEach(halt);active.clear();
+    rollGen++;
+    const ph=document.getElementById('ph');if(ph)ph.setAttribute('opacity','0');
+    document.getElementById('duck').classList.remove('on');
+  }
   document.getElementById('step').textContent=full?'Pick a cue on the map.':document.getElementById('step').textContent;
   if(gearLoop){halt(gearLoop);gearLoop=null;}
 }
@@ -351,10 +364,10 @@ let amb=null;
 async function toggleAmb(){
   ensureCtx();const b=document.getElementById('amb');
   if(amb){halt(amb);amb=null;b.textContent='Ambience: off';return;}
-  amb=await playFile('SFX_FactoryAmbience',{vol:.35,loop:true});b.textContent='Ambience: on';
+  amb=await playFile('SFX_FactoryAmbience',{vol:.35,loop:true,track:false});b.textContent='Ambience: on';
 }
 document.getElementById('tour').onclick=tour;
-document.getElementById('stop').onclick=()=>{stopAll();document.getElementById('tour').disabled=false;};
+document.getElementById('stop').onclick=()=>{stopAll();document.getElementById('tour').disabled=false;document.getElementById('step').textContent='Stopped.';};
 document.getElementById('amb').onclick=toggleAmb;
 build();
 
@@ -405,8 +418,8 @@ async function playRoll(){
   const keys=cur==='SFX_PowerNote1'?['SFX_PowerNote1','SFX_PowerNote2','SFX_PowerNote3','SFX_PowerNote4']:[cur];
   keys.forEach((k,i)=>playFile(k,{delay:i*500}));
   const svg=document.getElementById('roll'),ph=document.getElementById('ph');const end=+svg.dataset.end*(keys.length>1?1:1),L=+svg.dataset.L,W=+svg.dataset.W;
-  const span=keys.length>1?2:end;const t0=performance.now();ph.setAttribute('opacity','.9');
-  (function f(){const t=(performance.now()-t0)/1000;const x=L+Math.min(1,t/span)*W;ph.setAttribute('x1',x);ph.setAttribute('x2',x);if(t<span)requestAnimationFrame(f);else ph.setAttribute('opacity','0');})();
+  const span=keys.length>1?2:end;const t0=performance.now(),rg=rollGen;ph.setAttribute('opacity','.9');
+  (function f(){if(rg!==rollGen)return;const t=(performance.now()-t0)/1000;const x=L+Math.min(1,t/span)*W;ph.setAttribute('x1',x);ph.setAttribute('x2',x);if(t<span)requestAnimationFrame(f);else ph.setAttribute('opacity','0');})();
 }
 document.getElementById('rplay').onclick=playRoll;
 (async()=>{
