@@ -217,7 +217,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-
   </div>
 </section>
 
-<footer>32 SFX · 62 MIDI lanes · 569 notes · all clips are the in-game files. Voice lines are not included.</footer>
+<footer>38 SFX · 73 MIDI lanes · 651 notes · all clips are the in-game files. Voice lines are not included.</footer>
 </div>
 
 <script src="midi.js"></script>
@@ -247,6 +247,11 @@ const CUES=[
  {id:'flicker',short:'Flicker',anchor:'end',name:'Flashlight flicker',file:'SFX_FlashlightFlicker',zone:'back',x:420,y:612,when:'A storage toy relocates in the dark.',ask:'You lost it. Find it again.',from:'2D, with a real beam flicker'},
  {id:'phone',short:'Phone',anchor:'middle',dy:-18,name:'Phone ring',file:'SFX_PhoneRing',zone:'global',x:825,y:600,when:'6:30, 8:30 and 10:30 PM. Y answers, N declines.',ask:'Choose: family or the job.',from:'2D; a call ducks the room to 50%',duck:true},
  {id:'throw',short:'Escaped toy',anchor:'start',name:'Escaped toy thrown',file:'SFX_NuisanceThrow',zone:'global',x:540,y:470,when:'You drag a jamming toy off a station.',ask:'Station unjammed.',from:'3D, at the toy'},
+ {id:'alarm',short:'Alarm clock',anchor:'start',name:'Desk alarm clock',file:'SFX_AlarmClock',repeat:3,every:1000,zone:'front',x:470,y:168,when:'Rings at the start of each hour from 7 to 11 PM, and at midnight to clock you out.',ask:'Slam it. While it rings, every threat moves 1.2× faster.',from:'3D loop, on the desk clock'},
+ {id:'door',short:'Warehouse door',anchor:'end',name:'Warehouse shutter',file:'SFX_WarehouseDoor',zone:'back',x:430,y:548,when:'Final hour: the storage-room shutter rolls up on its own over 6.5 s.',ask:'The back wall is open now. Keep checking behind you.',from:'3D at the door, fading out over 18 m'},
+ {id:'hangup',short:'Hang-up',anchor:'middle',dy:26,name:'Phone hang-up',file:'SFX_PhoneHangup',zone:'global',x:825,y:640,when:'You decline a call with N, or the caller hangs up.',ask:'The call is over. Back to work.',from:'2D, kept quiet so it does not pull focus'},
+ {id:'tapeon',short:'Tape on',anchor:'start',name:'Orientation tape: start',file:['SFX_Orientation_RecordOn','SFX_Orientation_CupDown'],gap:[0,1000],zone:'global',x:575,y:503,shot:null,when:'Daytime orientation: a tape recorder clicks on and a coffee mug thunks down as each lesson begins.',ask:'Listen: a recorded lesson is starting.',from:'2D'},
+ {id:'tapeoff',short:'Tape off',anchor:'start',name:'Orientation tape: stop',file:'SFX_Orientation_RecordOff',zone:'global',x:575,y:526,shot:null,when:'Daytime orientation: the tape stops after the last line of a lesson.',ask:'The lesson is over; try the step yourself.',from:'2D'},
  {id:'scare',short:'Jumpscare',anchor:'start',name:'Jumpscare',file:'SFX_Jumpscare',zone:'global',x:330,y:470,when:'Game over.',ask:'–',from:'2D'}
 ];
 const TOUR=[
@@ -256,9 +261,10 @@ const TOUR=[
  {t:6200,c:'lowpower',s:'Power drops under 20%. The alarm repeats from the left.'},
  {t:9300,c:'gearfall',s:'A gear bot rips a gear. The right wall crashes, then goes quiet.'},
  {t:12000,c:'phone',s:'The phone rings. The room ducks so the call can be heard.'},
- {t:15200,c:'steps',s:'Final hour. Footsteps grow louder from the storage room.'},
- {t:18400,c:'shake',s:'Beam held on its head. It shakes and retreats.'},
- {t:20000,c:null,s:'End of the guided minute.'}
+ {t:15200,c:'door',s:'Final hour. The storage shutter rolls up behind you.'},
+ {t:21200,c:'steps',s:'Footsteps grow louder from the storage room.'},
+ {t:24400,c:'shake',s:'Beam held on its head. It shakes and retreats.'},
+ {t:26000,c:null,s:'End of the guided minute.'}
 ];
 
 let ctx=null,master=null,buffers={},useHTML=location.protocol==='file:',timers=[];
@@ -311,7 +317,8 @@ function trigger(c){
   document.getElementById('dwhen').textContent=c.when;
   document.getElementById('dfrom').textContent=c.from;
   document.getElementById('dask').textContent=c.ask;
-  const im=document.getElementById('dimg');im.src=SHOT[c.zone][0];im.style.display='block';document.getElementById('dcap').textContent=SHOT[c.zone][1];
+  const sh=c.shot===undefined?SHOT[c.zone]:c.shot;const im=document.getElementById('dimg');
+  if(sh){im.src=sh[0];im.style.display='block';document.getElementById('dcap').textContent=sh[1];}else{im.style.display='none';document.getElementById('dcap').textContent='';}
 }
 function ripple(c,delay){
   const g=document.querySelector(`.cue[data-id="${c.id}"] .ring`);if(!g)return;
@@ -382,7 +389,11 @@ const WHY={
  SFX_StorageHeadShake:'Left and right head rattles alternate on two lanes, so the shake reads as side-to-side motion.',
  SFX_PhoneRing:'A ringtone melody plus a vibration lane, so it reads as a phone even under the factory noise.',
  SFX_MenuJingle:'The only fully musical cue: marimba and glockenspiel at 144 bpm, cheerful on purpose against the horror.',
- SFX_ConveyorMotor:'Three roller pads at uneven timing over a motor bed, so the belt sounds mechanical, not looped.'
+ SFX_ConveyorMotor:'Three roller pads at uneven timing over a motor bed, so the belt sounds mechanical, not looped.',
+ SFX_WarehouseDoor:'48 slat clatters and 22 chain rattles build over 6.5 s and land on a single end clank, so the door is heard long before it is seen.',
+ SFX_AlarmClock:'Four piezo beeps on a high G6 per one-second loop, pitched far above the factory drone so it cuts through.',
+ SFX_PhoneHangup:'One A3 end tone and a line click: short and soft, so the call closes without pulling focus.',
+ SFX_Orientation_RecordOn:'A button press and a pinch-roller thunk on two pads, over a motor spin-up stem: the tape is audibly starting.'
 };
 const NAMES=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
 const nn=n=>NAMES[n%12]+(Math.floor(n/12)-2);
@@ -425,7 +436,7 @@ document.getElementById('rplay').onclick=playRoll;
 (async()=>{
   MIDI=window.MIDI_DATA;
   if(!MIDI)return;
-  const order=['SFX_PowerNote1','SFX_LowPowerAlarm','SFX_PowerDrain','SFX_GearsRunning','SFX_Burn','SFX_ChainPull','SFX_StorageHeadShake','SFX_PhoneRing','SFX_ConveyorMotor','SFX_MenuJingle'];
+  const order=['SFX_PowerNote1','SFX_LowPowerAlarm','SFX_PowerDrain','SFX_GearsRunning','SFX_Burn','SFX_ChainPull','SFX_StorageHeadShake','SFX_PhoneRing','SFX_ConveyorMotor','SFX_WarehouseDoor','SFX_AlarmClock','SFX_PhoneHangup','SFX_Orientation_RecordOn','SFX_MenuJingle'];
   const rest=Object.keys(MIDI).filter(k=>!order.includes(k)&&!/PowerNote[234]/.test(k));
   const list=document.getElementById('sfxlist');
   order.concat(rest).forEach(k=>{
