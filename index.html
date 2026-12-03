@@ -49,6 +49,15 @@ button:disabled{opacity:.45;cursor:default}
 .detail dl{margin:0;display:grid;grid-template-columns:92px 1fr;gap:8px 12px;font-size:13.5px}
 .detail dt{color:var(--mute)}
 .detail dd{margin:0}
+.tabs{display:flex;margin:0 0 16px}
+.tabs button{border-radius:0;padding:9px 18px}
+.tabs button:first-child{border-radius:4px 0 0 4px}
+.tabs button:last-child{border-radius:0 4px 4px 0;border-left:none}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.night-only,.day-only{transition:opacity .3s}
+svg.day .night-only{display:none}
+svg.day #office{fill:#1a1813}
+svg:not(.day) .day-only{display:none}
 .step{font-size:13px;color:var(--amber);min-height:20px}
 .cuelist{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:18px}
 .cuelist button{text-align:left;display:flex;gap:8px;align-items:center;padding:8px 10px}
@@ -109,7 +118,8 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-
 
 <section>
   <h2>Room Map</h2>
-  <p class="lede">Click any dot to hear a cue from the player's position. Sounds on the left wall play in your left ear. Use <b>Play the guided minute</b> to hear how the cues hand off during a busy stretch of the shift.</p>
+  <div class="tabs" role="tablist"><button role="tab" data-mode="day">Orientation · day</button><button role="tab" data-mode="night">Night shift</button></div>
+  <p class="lede" id="lede">Click any dot to hear a cue from the player's position. Sounds on the left wall play in your left ear. Use <b>Play the guided minute</b> to hear how the cues hand off during a busy stretch of the shift.</p>
   <div class="mapgrid">
     <div>
       <div class="mapbox">
@@ -125,11 +135,12 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-
           <rect x="70" y="50" width="760" height="56" fill="url(#belt)" stroke="#c8a12b" stroke-width="3"/>
           <text x="80" y="40" fill="#777" font-size="13" font-family="Intel One Mono, monospace">CONVEYOR → INCINERATOR</text>
           <!-- office -->
-          <rect x="150" y="120" width="600" height="420" fill="#111" stroke="#555" stroke-width="3"/>
+          <rect id="office" x="150" y="120" width="600" height="420" fill="#111" stroke="#555" stroke-width="3"/>
           <rect x="400" y="536" width="100" height="8" fill="#111"/>
           <!-- hallway -->
           <rect x="400" y="540" width="100" height="160" fill="#0d0d0d" stroke="#444" stroke-dasharray="5 5"/>
-          <g fill="#555" font-size="11" font-family="Intel One Mono, monospace">
+          <text class="day-only" x="510" y="566" fill="#555" font-size="11" font-family="Intel One Mono, monospace">shutter closed</text>
+          <g class="night-only" fill="#555" font-size="11" font-family="Intel One Mono, monospace">
             <text x="510" y="566">doorway</text><text x="510" y="606">near</text><text x="510" y="646">middle</text><text x="510" y="686">far · 24 m</text>
           </g>
           <text x="300" y="600" fill="#777" font-size="13" font-family="Intel One Mono, monospace" text-anchor="end">STORAGE ROOM ↓</text>
@@ -146,8 +157,8 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-
           <circle cx="735" cy="400" r="18" fill="none" stroke="#c07a2c" stroke-width="5"/>
           <text x="748" y="475" fill="#777" font-size="12" font-family="Intel One Mono, monospace" text-anchor="end">GEAR WALL</text>
           <!-- phone HUD -->
-          <rect x="790" y="560" width="70" height="120" rx="12" fill="#1c2733" stroke="#4d6a85"/>
-          <text x="825" y="700" fill="#777" font-size="11" font-family="Intel One Mono, monospace" text-anchor="middle">PHONE (HUD)</text>
+          <g class="night-only"><rect x="790" y="560" width="70" height="120" rx="12" fill="#1c2733" stroke="#4d6a85"/>
+          <text x="825" y="700" fill="#777" font-size="11" font-family="Intel One Mono, monospace" text-anchor="middle">PHONE (HUD)</text></g>
           <!-- duck overlay -->
           <g id="duck"><rect x="150" y="120" width="600" height="420" fill="#7ee0a1" opacity=".06"/><text x="450" y="300" fill="#7ee0a1" font-size="15" text-anchor="middle" font-family="Intel One Mono, monospace">EVERY OTHER SOUND DUCKS TO 50%</text></g>
           <!-- player -->
@@ -217,7 +228,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-
   </div>
 </section>
 
-<footer>32 SFX · 62 MIDI lanes · 569 notes · all clips are the in-game files. Voice lines are not included.</footer>
+<footer>38 SFX · 73 MIDI lanes · 651 notes · all clips are the in-game files. Voice lines are not included.</footer>
 </div>
 
 <script src="midi.js"></script>
@@ -225,41 +236,67 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-
 const ZC={front:'var(--front)',left:'var(--left)',right:'var(--right)',back:'var(--back)',global:'var(--global)'};
 const ZN={front:'Front · conveyor and desk',left:'Left · generator',right:'Right · gear wall',back:'Back · storage room',global:'Whole room · 2D'};
 const FACE={front:0,right:1,back:2,left:3};
-const SHOT={front:['img/front_chain.jpg','In game, facing front: chain, red button, test buttons, work order'],left:['img/left_generator.jpg','In game, facing left: battery, crank and the four melody buttons'],right:['img/gearbot.jpg','In game, facing right: a gear bot gripping a gear'],back:['img/back_storage.jpg','In game, facing back: aim dot on a storage toy at the doorway'],global:['img/call_ring.jpg','In game: an incoming family call']};
+const SHOTS={night:{front:['img/front_chain.jpg','In game, facing front: chain, red button, test buttons, work order'],left:['img/left_generator.jpg','In game, facing left: battery, crank and the four melody buttons'],right:['img/gearbot.jpg','In game, facing right: a gear bot gripping a gear'],back:['img/back_storage.jpg','In game, facing back: aim dot on a storage toy at the doorway'],global:['img/call_ring.jpg','In game: an incoming family call']}};
+SHOTS.day={front:['img/day_front.jpg','Orientation, facing front: the practice toy at the window, test buttons under the monitor'],left:['img/day_left.jpg','Orientation, facing left: the crank lesson at 80% battery'],right:['img/day_right.jpg','Orientation, facing right: the machinery wall with every gear in place'],global:['img/day_welcome.jpg','Orientation, lesson 1: the supervisor welcomes the new hire']};
 const PLAYER=[450,360];
+let mode='day';
+const LEDE={day:'Orientation is a daytime practice run with no power drain, threats or calls. The supervisor\'s tape walks the player through each station, so every sound is learned in safety before the night shift turns it into a warning. Click any dot to hear it; <b>Play the guided minute</b> runs the lessons in order.',night:'Click any dot to hear a cue from the player\'s position. Sounds on the left wall play in your left ear. Use <b>Play the guided minute</b> to hear how the cues hand off during a busy stretch of the shift.'};
+const shown=c=>(c.m||'night')==='both'||(c.m||'night')===mode;
+const view=c=>mode==='day'&&c.day?Object.assign({},c,c.day):c;
 const LABELS=new URLSearchParams(location.search).has('labels');
 const CUES=[
- {id:'motor',short:'Belt motor',anchor:'start',name:'Conveyor motor',file:'SFX_ConveyorMotor',zone:'front',x:330,y:78,when:'A toy rides in, or rides to the incinerator.',ask:'A new toy is at the window.',from:'3D speaker on the conveyor'},
+ {id:'motor',m:'both',day:{when:'Lessons 2 and 5: the practice toy, then a defective one, ride in to the window.',ask:'A toy is ready to inspect.'},short:'Belt motor',anchor:'start',name:'Conveyor motor',file:'SFX_ConveyorMotor',zone:'front',x:330,y:78,when:'A toy rides in, or rides to the incinerator.',ask:'A new toy is at the window.',from:'3D speaker on the conveyor'},
  {id:'shift',short:'Toy shift',anchor:'start',name:'Toy shifts pose',file:'SFX_ToyShift',zone:'front',x:450,y:98,when:'A corrupted toy moves while you face another wall. 30% of the time the flashlight flickers too.',ask:'Turn back to the front, now.',from:'3D, at the toy'},
  {id:'shock',short:'Shock lever',anchor:'start',name:'Shock lever',file:['SFX_PullLever','SFX_ElectricShock'],zone:'front',x:265,y:170,when:'You pull the lever (costs 20% power).',ask:'Confirms the shock landed.',from:'3D, at the lever grip'},
- {id:'chain',short:'Chain',anchor:'end',name:'Approval chain',file:['SFX_ChainPull','SFX_Vent','SFX_Approve'],gap:[0,450,1300],zone:'front',x:640,y:160,when:'You pull the chain all the way down; the vent takes the toy.',ask:'Approved. A bell rings for a correct call.',from:'3D chain, then 2D vent and bell'},
- {id:'burn',short:'Red button · burn',anchor:'start',name:'Glass cover, red button, burn',file:['SFX_GlassCover','SFX_RedButton','SFX_WarningBeep','SFX_Burn'],gap:[0,500,800,1200],zone:'front',x:280,y:208,when:'Two clicks to incinerate, then the belt runs to the fire.',ask:'A deliberate, weighty decision.',from:'3D button, 2D burn'},
- {id:'console',short:'Console',anchor:'start',name:'Console',file:['SFX_ConsoleFlip','SFX_KeyClick','SFX_KeyClick','SFX_ConsoleProcessing'],gap:[0,450,620,900],zone:'front',x:560,y:208,when:'Tab opens the console; each key clicks; commands process for 1.5 s.',ask:'Your input was received.',from:'2D UI'},
- {id:'wind',short:'Crank',anchor:'start',name:'Generator crank',file:'SFX_GeneratorWinding',zone:'left',x:200,y:330,when:'You hold LMB and circle the crank.',ask:'Power is going up.',from:'3D, at the crank'},
+ {id:'tests',short:'Toy tests',anchor:'start',name:'Toy test buttons',file:['SFX_ConsoleProcessing','SFX_RedButton'],gap:[0,1550],m:'both',zone:'front',x:380,y:208,when:'You hold the orange greeting or pink special button under the monitor.',ask:'Keep holding until the click; let go early and the test resets.',from:'3D, at the button',day:{when:'Lesson 2: hold orange, then pink, until each test finishes.'}},
+ {id:'chain',m:'both',day:{when:'Lesson 3: pull the green chain down to approve the healthy toy.',ask:'Approved. The bell marks a correct call.'},short:'Chain',anchor:'end',name:'Approval chain',file:['SFX_ChainPull','SFX_Vent','SFX_Approve'],gap:[0,450,1300],zone:'front',x:640,y:160,when:'You pull the chain all the way down; the vent takes the toy.',ask:'Approved. A bell rings for a correct call.',from:'3D chain, then 2D vent and bell'},
+ {id:'burn',m:'both',day:{when:'Lesson 6: lift the glass cover, then press the red button.',ask:'Rejected. The belt carries the toy to the fire.'},short:'Red button · burn',anchor:'start',name:'Glass cover, red button, burn',file:['SFX_GlassCover','SFX_RedButton','SFX_WarningBeep','SFX_Burn'],gap:[0,500,800,1200],zone:'front',x:280,y:208,when:'Two clicks to incinerate, then the belt runs to the fire.',ask:'A deliberate, weighty decision.',from:'3D button, 2D burn'},
+ {id:'console',m:'both',day:{when:'Lesson 5: Tab, Report Defect, select the toy and report its head.',ask:'Report filed. Now reject the toy.'},short:'Console',anchor:'start',name:'Console',file:['SFX_ConsoleFlip','SFX_KeyClick','SFX_KeyClick','SFX_ConsoleProcessing'],gap:[0,450,620,900],zone:'front',x:560,y:208,when:'Tab opens the console; each key clicks; commands process for 1.5 s.',ask:'Your input was received.',from:'2D UI'},
+ {id:'wind',m:'both',day:{when:'Lesson 8: crank the battery up from 80%. Power does not drain during orientation.',ask:'Power is going up.'},short:'Crank',anchor:'start',name:'Generator crank',file:'SFX_GeneratorWinding',zone:'left',x:200,y:330,when:'You hold LMB and circle the crank.',ask:'Power is going up.',from:'3D, at the crank'},
  {id:'lowpower',short:'Low-power alarm',anchor:'start',name:'Low-power alarm',file:'SFX_LowPowerAlarm',repeat:3,every:900,zone:'left',x:180,y:420,when:'Every 4 s while power is under 20%.',ask:'Turn left before the blackout.',from:'3D, at the generator'},
  {id:'full',short:'Battery full',anchor:'start',name:'Battery full',file:'SFX_PowerDrain',zone:'left',x:225,y:300,when:'The battery reaches 100%.',ask:'Stop cranking, go back to work.',from:'3D, at the generator'},
  {id:'blackout',short:'Blackout melody',anchor:'start',name:'Blackout melody',file:['SFX_Blackout','SFX_PowerNote1','SFX_PowerNote3','SFX_PowerNote2','SFX_PowerNote4'],gap:[0,1500,2000,2500,3000],zone:'left',x:212,y:376,when:'Power hits 0%. Four music-box notes play, each from its own button as it glows.',ask:'Repeat the melody on the buttons.',from:'2D breaker, then 3D per button'},
  {id:'gearfall',short:'Gear ripped',anchor:'end',name:'Gear ripped out',file:'SFX_GearFall',zone:'right',x:735,y:400,when:'A gear bot finishes its 8 s grip. The gear loop stops at the same moment.',ask:'Silence on the right: order and fit a gear.',from:'3D, on the gear wall'},
- {id:'gears',short:'Gear loop',anchor:'end',name:'Gears running (loop)',file:'SFX_GearsRunning',zone:'right',x:735,y:330,when:'Always, while every gear is in place.',ask:'Nothing. Its absence is the cue.',from:'3D loop on the gear wall'},
+ {id:'gears',m:'both',day:{when:'Lesson 9: face the machinery wall. No gear bots in orientation, so the loop never stops.',ask:'Learn the baseline. At night, its silence is the warning.'},short:'Gear loop',anchor:'end',name:'Gears running (loop)',file:'SFX_GearsRunning',zone:'right',x:735,y:330,when:'Always, while every gear is in place.',ask:'Nothing. Its absence is the cue.',from:'3D loop on the gear wall'},
  {id:'pickup',short:'Gear pickup',anchor:'end',name:'Gear pickup / install',file:'SFX_GearPickup',zone:'right',x:690,y:450,when:'You take a gear from the table or fit it in a socket.',ask:'Repair step confirmed.',from:'3D, on the gear wall'},
  {id:'steps',short:'Footsteps',anchor:'end',name:'Storage footsteps',file:'SFX_StorageFootstep',repeat:4,every:650,ramp:true,zone:'back',x:450,y:650,when:'Final hour. A storage toy steps closer: far, middle, near, doorway. Each step is louder.',ask:'Something is coming. Turn around.',from:'2D, volume 30% → 100%'},
  {id:'shake',short:'Head shake',anchor:'end',name:'Head shake',file:'SFX_StorageHeadShake',zone:'back',x:450,y:575,when:'Your aim dot holds on its head for 0.65 s.',ask:'It worked. It retreats into the dark.',from:'2D'},
  {id:'flicker',short:'Flicker',anchor:'end',name:'Flashlight flicker',file:'SFX_FlashlightFlicker',zone:'back',x:420,y:612,when:'A storage toy relocates in the dark.',ask:'You lost it. Find it again.',from:'2D, with a real beam flicker'},
  {id:'phone',short:'Phone',anchor:'middle',dy:-18,name:'Phone ring',file:'SFX_PhoneRing',zone:'global',x:825,y:600,when:'6:30, 8:30 and 10:30 PM. Y answers, N declines.',ask:'Choose: family or the job.',from:'2D; a call ducks the room to 50%',duck:true},
  {id:'throw',short:'Escaped toy',anchor:'start',name:'Escaped toy thrown',file:'SFX_NuisanceThrow',zone:'global',x:540,y:470,when:'You drag a jamming toy off a station.',ask:'Station unjammed.',from:'3D, at the toy'},
+ {id:'alarm',short:'Alarm clock',anchor:'start',name:'Desk alarm clock',file:'SFX_AlarmClock',repeat:3,every:1000,zone:'front',x:470,y:168,when:'Rings at the start of each hour from 7 to 11 PM, and at midnight to clock you out.',ask:'Slam it. While it rings, every threat moves 1.2× faster.',from:'3D loop, on the desk clock'},
+ {id:'door',short:'Warehouse door',anchor:'end',name:'Warehouse shutter',file:'SFX_WarehouseDoor',zone:'back',x:430,y:548,when:'Final hour: the storage-room shutter rolls up on its own over 6.5 s.',ask:'The back wall is open now. Keep checking behind you.',from:'3D at the door, fading out over 18 m'},
+ {id:'hangup',short:'Hang-up',anchor:'middle',dy:26,name:'Phone hang-up',file:'SFX_PhoneHangup',zone:'global',x:825,y:640,when:'You decline a call with N, or the caller hangs up.',ask:'The call is over. Back to work.',from:'2D, kept quiet so it does not pull focus'},
+ {id:'tapeon',short:'Tape on',anchor:'start',name:'Orientation tape: start',file:['SFX_Orientation_RecordOn','SFX_Orientation_CupDown'],gap:[0,1000],m:'day',zone:'global',x:540,y:470,shot:['img/day_welcome.jpg','Orientation, lesson 1: the supervisor welcomes the new hire'],when:'Lesson 1: the supervisor\'s tape clicks on and a coffee mug thunks down before the first line.',ask:'Listen: training is starting.',from:'2D'},
+ {id:'tapeoff',short:'Tape off',anchor:'start',name:'Orientation tape: stop',file:'SFX_Orientation_RecordOff',m:'day',zone:'global',x:360,y:470,shot:['img/day_finish.jpg','Orientation, lesson 12: the closing lines before the evening shift'],when:'Lesson 12: after the closing lines the tape clicks off and the screen fades to the evening shift.',ask:'Training is over. The night shift starts.',from:'2D'},
  {id:'scare',short:'Jumpscare',anchor:'start',name:'Jumpscare',file:'SFX_Jumpscare',zone:'global',x:330,y:470,when:'Game over.',ask:'–',from:'2D'}
 ];
-const TOUR=[
+const TOURS={
+ day:[
+ {t:0,c:'tapeon',s:'Lesson 1 · The supervisor\'s tape starts.'},
+ {t:2800,c:'motor',s:'Lesson 2 · The practice toy rides in.'},
+ {t:5000,c:'tests',s:'Hold the test buttons until each one clicks.'},
+ {t:8200,c:'chain',s:'Lesson 3 · Pull the chain to approve it.'},
+ {t:11000,c:'console',s:'Lesson 5 · Report the defect on the console.'},
+ {t:13600,c:'burn',s:'Lesson 6 · Cover up, red button, into the fire.'},
+ {t:17400,c:'wind',s:'Lesson 8 · Turn left and crank the generator.'},
+ {t:19600,c:'gears',s:'Lesson 9 · The gear loop is the healthy baseline.'},
+ {t:22000,c:'tapeoff',s:'Lesson 12 · The tape clicks off. Night is next.'},
+ {t:23400,c:null,s:'End of orientation.'}
+ ],
+ night:[
  {t:0,c:'motor',s:'6:12 PM · A toy rides in at the front.'},
  {t:2600,c:'wind',s:'You turn left to crank the generator…'},
  {t:4300,c:'shift',s:'…and the toy shifts behind you. The thump comes from the front.'},
  {t:6200,c:'lowpower',s:'Power drops under 20%. The alarm repeats from the left.'},
  {t:9300,c:'gearfall',s:'A gear bot rips a gear. The right wall crashes, then goes quiet.'},
  {t:12000,c:'phone',s:'The phone rings. The room ducks so the call can be heard.'},
- {t:15200,c:'steps',s:'Final hour. Footsteps grow louder from the storage room.'},
- {t:18400,c:'shake',s:'Beam held on its head. It shakes and retreats.'},
- {t:20000,c:null,s:'End of the guided minute.'}
-];
+ {t:15200,c:'door',s:'Final hour. The storage shutter rolls up behind you.'},
+ {t:21200,c:'steps',s:'Footsteps grow louder from the storage room.'},
+ {t:24400,c:'shake',s:'Beam held on its head. It shakes and retreats.'},
+ {t:26000,c:null,s:'End of the guided minute.'}
+ ]
+};
 
 let ctx=null,master=null,buffers={},useHTML=location.protocol==='file:',timers=[];
 function ensureCtx(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination);}if(ctx.state==='suspended')ctx.resume();}
@@ -294,7 +331,7 @@ async function playFile(name,{pan=0,vol=1,delay=0,loop=false,track=true}={}){
 }
 function setFacing(z){if(!(z in FACE))return;let target=FACE[z];let cur=facing;let diff=((target-cur)%4+4)%4;if(diff===3)diff=-1;facing=cur+diff;document.getElementById('cone').style.transform=`rotate(${facing*90}deg)`;}
 function trigger(c){
-  ensureCtx();
+  ensureCtx();c=view(c);
   document.querySelectorAll('.cue').forEach(e=>e.classList.toggle('on',e.dataset.id===c.id));
   document.querySelectorAll('#cuelist button').forEach(e=>e.classList.toggle('on',e.dataset.id===c.id));
   const pan=panFor(c);
@@ -311,7 +348,8 @@ function trigger(c){
   document.getElementById('dwhen').textContent=c.when;
   document.getElementById('dfrom').textContent=c.from;
   document.getElementById('dask').textContent=c.ask;
-  const im=document.getElementById('dimg');im.src=SHOT[c.zone][0];im.style.display='block';document.getElementById('dcap').textContent=SHOT[c.zone][1];
+  const sh=c.shot===undefined?SHOTS[mode][c.zone]:c.shot;const im=document.getElementById('dimg');
+  if(sh){im.src=sh[0];im.style.display='block';document.getElementById('dcap').textContent=sh[1];}else{im.style.display='none';document.getElementById('dcap').textContent='';}
 }
 function ripple(c,delay){
   const g=document.querySelector(`.cue[data-id="${c.id}"] .ring`);if(!g)return;
@@ -319,7 +357,9 @@ function ripple(c,delay){
 }
 function build(){
   const layer=document.getElementById('cues');const list=document.getElementById('cuelist');
-  CUES.forEach(c=>{
+  layer.innerHTML='';list.innerHTML='';
+  const ord=c=>{const i=TOURS[mode].findIndex(t=>t.c===c.id);return mode==='day'&&i>=0?i:99;};
+  CUES.filter(shown).sort((a,b)=>ord(a)-ord(b)).forEach(c=>{
     const g=document.createElementNS('http://www.w3.org/2000/svg','g');
     g.setAttribute('class','cue');g.dataset.id=c.id;g.setAttribute('tabindex','0');
     g.innerHTML=`<circle class="ring" cx="${c.x}" cy="${c.y}" r="8" stroke="${ZC[c.zone]}"/><circle class="dot" cx="${c.x}" cy="${c.y}" r="9" fill="${ZC[c.zone]}"/><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%226%22 fill=%22%23d12a2a%22/%3E%3C/svg%3E">
@@ -351,7 +391,7 @@ async function tour(){
   const btn=document.getElementById('tour');btn.disabled=true;
   await Promise.all(CUES.flatMap(c=>Array.isArray(c.file)?c.file:[c.file]).concat(['SFX_GearsRunning']).map(load));
   gearLoop=await playFile('SFX_GearsRunning',{pan:panFor(CUES.find(c=>c.id==='gears')),vol:.35,loop:true});
-  TOUR.forEach(st=>{
+  TOURS[mode].forEach(st=>{
     timers.push(setTimeout(()=>{
       document.getElementById('step').textContent=st.s;
       if(st.c==='gearfall'&&gearLoop){halt(gearLoop);gearLoop=null;}
@@ -369,7 +409,21 @@ async function toggleAmb(){
 document.getElementById('tour').onclick=tour;
 document.getElementById('stop').onclick=()=>{stopAll();document.getElementById('tour').disabled=false;document.getElementById('step').textContent='Stopped.';};
 document.getElementById('amb').onclick=toggleAmb;
-build();
+function setMode(m){
+  stopAll();mode=m;
+  document.getElementById('tour').disabled=false;
+  document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
+  document.getElementById('map').classList.toggle('day',m==='day');
+  document.getElementById('lede').innerHTML=LEDE[m];
+  ['dwhen','dfrom','dask'].forEach(id=>document.getElementById(id).textContent='–');
+  document.getElementById('dname').textContent='Nothing playing';
+  document.getElementById('dzone').textContent='–';document.getElementById('dzone').style.color='var(--mute)';
+  document.getElementById('dimg').style.display='none';document.getElementById('dcap').textContent='';
+  facing=0;document.getElementById('cone').style.transform='rotate(0deg)';
+  build();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+setMode('day');
 
 /* ---------- MIDI piano roll ---------- */
 const WHY={
@@ -382,7 +436,11 @@ const WHY={
  SFX_StorageHeadShake:'Left and right head rattles alternate on two lanes, so the shake reads as side-to-side motion.',
  SFX_PhoneRing:'A ringtone melody plus a vibration lane, so it reads as a phone even under the factory noise.',
  SFX_MenuJingle:'The only fully musical cue: marimba and glockenspiel at 144 bpm, cheerful on purpose against the horror.',
- SFX_ConveyorMotor:'Three roller pads at uneven timing over a motor bed, so the belt sounds mechanical, not looped.'
+ SFX_ConveyorMotor:'Three roller pads at uneven timing over a motor bed, so the belt sounds mechanical, not looped.',
+ SFX_WarehouseDoor:'48 slat clatters and 22 chain rattles build over 6.5 s and land on a single end clank, so the door is heard long before it is seen.',
+ SFX_AlarmClock:'Four piezo beeps on a high G6 per one-second loop, pitched far above the factory drone so it cuts through.',
+ SFX_PhoneHangup:'One A3 end tone and a line click: short and soft, so the call closes without pulling focus.',
+ SFX_Orientation_RecordOn:'A button press and a pinch-roller thunk on two pads, over a motor spin-up stem: the tape is audibly starting.'
 };
 const NAMES=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
 const nn=n=>NAMES[n%12]+(Math.floor(n/12)-2);
@@ -425,7 +483,7 @@ document.getElementById('rplay').onclick=playRoll;
 (async()=>{
   MIDI=window.MIDI_DATA;
   if(!MIDI)return;
-  const order=['SFX_PowerNote1','SFX_LowPowerAlarm','SFX_PowerDrain','SFX_GearsRunning','SFX_Burn','SFX_ChainPull','SFX_StorageHeadShake','SFX_PhoneRing','SFX_ConveyorMotor','SFX_MenuJingle'];
+  const order=['SFX_PowerNote1','SFX_LowPowerAlarm','SFX_PowerDrain','SFX_GearsRunning','SFX_Burn','SFX_ChainPull','SFX_StorageHeadShake','SFX_PhoneRing','SFX_ConveyorMotor','SFX_WarehouseDoor','SFX_AlarmClock','SFX_PhoneHangup','SFX_Orientation_RecordOn','SFX_MenuJingle'];
   const rest=Object.keys(MIDI).filter(k=>!order.includes(k)&&!/PowerNote[234]/.test(k));
   const list=document.getElementById('sfxlist');
   order.concat(rest).forEach(k=>{
